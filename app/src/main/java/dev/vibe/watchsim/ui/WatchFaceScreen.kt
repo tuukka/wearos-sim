@@ -26,11 +26,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.DrawScope
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.LetterSpacing
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.vibe.watchsim.ui.theme.Accent
@@ -81,7 +80,7 @@ fun WatchFaceScreen(ambient: Boolean, onOpenLauncher: () -> Unit, modifier: Modi
             color = if (ambient) TextSecondary else TextPrimary,
             fontSize = 12.sp,
             fontWeight = FontWeight.Medium,
-            letterSpacing = LetterSpacing(0.08.sp)
+            letterSpacing = 0.08.sp
         )
         Spacer(Modifier.height(12.dp))
         ComplicationRow(ambient = ambient)
