@@ -4,6 +4,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.wear.compose.material.Colors
+import androidx.wear.compose.material.MaterialTheme as WearMaterialTheme
 
 val Accent = Color(0xFF8AB4F8)
 val AccentAmbient = Color(0xFF757575)
@@ -25,10 +27,22 @@ private val DarkColors = darkColorScheme(
     onSurface = TextPrimary
 )
 
+private val WearColors = Colors(
+    primary = Accent,
+    onPrimary = Color(0xFF0B0E14),
+    secondary = Accent,
+    background = Color.Black,
+    surface = CardBg,
+    onBackground = TextPrimary,
+    onSurface = TextPrimary,
+    error = Color(0xFFEF5350)
+)
+
 @Composable
 fun WatchSimTheme(content: @Composable () -> Unit) {
-    MaterialTheme(
-        colorScheme = DarkColors,
-        content = content
-    )
+    MaterialTheme(colorScheme = DarkColors) {
+        WearMaterialTheme(colors = WearColors) {
+            content()
+        }
+    }
 }

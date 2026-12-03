@@ -6,9 +6,11 @@ notification stream, app launcher, and an ambient (always-on) mode — useful fo
 and demoing Wear OS UI patterns without a Wear device.
 
 Built with Kotlin and Jetpack Compose (Material 3) plus the official **Wear Compose**
-libraries — the round screens use real Wear OS components (`ScalingLazyColumn`,
-`ListHeader`, `Chip`, `TimeText`, `CircularProgressIndicator`) rendered inside the
-simulated circular viewport. No special permissions required — it is a plain phone app.
+libraries. Every watch screen is built from native Wear OS components — `Scaffold`,
+`TimeText`, `Vignette`, `PositionIndicator`, `ScalingLazyColumn`, `ListHeader`, `Chip`,
+`AppCard`, `Button`, `SwipeToDismissBox`, and `CircularProgressIndicator` — rendered
+inside the simulated circular viewport and themed with Wear's own `MaterialTheme`.
+No special permissions required — it is a plain phone app.
 
 ## Features
 
@@ -16,11 +18,14 @@ simulated circular viewport. No special permissions required — it is a plain p
   sized to fit any screen.
 - **Watch face** — live analog clock (60 ticks, hour/minute/second hands), date,
   heart-rate and battery complications. Tap the face to open the app launcher.
-- **Alerts** — Wear OS-style notification stream in a `ScalingLazyColumn` (edge scaling
-  and centering tuned for round displays) with swipe-to-dismiss and a "Clear all" chip.
-- **App launcher** — 2-column grid of round app icons; the Fit app opens the sample screen.
-- **Sample app (Workout)** — animated progress ring, elapsed time, distance,
-  pause/resume and stop controls.
+- **Alerts** — native Wear notification `AppCard`s (app name, icon, time header) in a
+  `ScalingLazyColumn`, swipe-to-dismiss via Wear's `SwipeToDismissBox`, curved
+  `PositionIndicator` scrollbar, and a "Clear all" `Chip`.
+- **App launcher** — round Wear `Button` icons in a scaled list with header.
+- **Sample app (Workout)** — Wear `CircularProgressIndicator` ring, elapsed time,
+  distance, and circular Wear `Button` controls.
+- **Wear screen scaffolding** — every app screen uses Wear `Scaffold` with `TimeText`
+  and `Vignette` slots; ambient mode dims content like an always-on display.
 - **Ambient mode toggle** — dims colors, hides the second hand and minor ticks, and slows
   the clock to minute-granularity updates, mirroring Wear OS always-on behavior.
 
