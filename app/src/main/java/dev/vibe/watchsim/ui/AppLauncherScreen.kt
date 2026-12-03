@@ -1,6 +1,7 @@
 package dev.vibe.watchsim.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,10 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.clickable
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -24,6 +21,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
+import androidx.wear.compose.foundation.lazy.items
+import androidx.wear.compose.material.ListHeader
+import androidx.wear.compose.material.TimeText
 import dev.vibe.watchsim.ui.theme.CardBg
 import dev.vibe.watchsim.ui.theme.TextPrimary
 import dev.vibe.watchsim.ui.theme.TextSecondary
@@ -43,29 +44,31 @@ private val apps = listOf(
 
 @Composable
 fun AppLauncherScreen(ambient: Boolean, onAppClick: (String) -> Unit, modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(horizontal = 26.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Spacer(Modifier.height(30.dp))
-        Text(
-            text = "Apps",
-            color = TextSecondary,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.Medium
-        )
-        Spacer(Modifier.height(10.dp))
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(2),
+    Box(modifier = modifier.fillMaxSize()) {
+        TimeText(modifier = Modifier.align(Alignment.TopCenter).padding(top = 4.dp))
+
+        ScalingLazyColumn(
             modifier = Modifier.fillMaxSize(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 40.dp)
         ) {
-            items(apps) { app ->
-                AppIcon(app = app, ambient = ambient, onClick = { onAppClick(app.label) })
+            item {
+                ListHeader {
+                    Text(
+                        text = "Apps",
+                        color = TextSecondary,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
+            }
+            items(apps.chunked(2)) { row ->
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    row.forEach { app ->
+                        AppIcon(app = app, ambient = ambient, onClick = { onAppClick(app.label) })
+                    }
+                }
             }
         }
     }
