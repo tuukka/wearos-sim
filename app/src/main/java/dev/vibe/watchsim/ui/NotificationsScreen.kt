@@ -5,7 +5,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,8 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.SwipeToDismissBox
@@ -35,6 +32,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.wear.compose.foundation.lazy.AutoCenteringParam
+import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
+import androidx.wear.compose.foundation.lazy.items
+import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
+import androidx.wear.compose.material.Chip
+import androidx.wear.compose.material.ChipDefaults
+import androidx.wear.compose.material.ListHeader
+import androidx.wear.compose.material.TimeText
 import dev.vibe.watchsim.ui.theme.Accent
 import dev.vibe.watchsim.ui.theme.CardBg
 import dev.vibe.watchsim.ui.theme.TextPrimary
@@ -60,49 +65,38 @@ private val sampleNotifications = listOf(
 @Composable
 fun NotificationsScreen(ambient: Boolean, modifier: Modifier = Modifier) {
     var items by remember { mutableStateOf(sampleNotifications) }
+    val listState = rememberScalingLazyListState()
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(horizontal = 22.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Spacer(Modifier.height(34.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
+    Box(modifier = modifier.fillMaxSize()) {
+        TimeText(modifier = Modifier.align(Alignment.TopCenter).padding(top = 4.dp))
+
+        ScalingLazyColumn(
+            state = listState,
+            modifier = Modifier.fillMaxSize(),
+            autoCentering = AutoCenteringParam(itemIndex = 0)
         ) {
-            Text(
-                text = "Alerts",
-                color = TextPrimary,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold
-            )
-            if (items.isNotEmpty()) {
-                Spacer(Modifier.weight(1f))
-                Text(
-                    text = "Clear",
-                    color = Accent,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(50))
-                        .background(CardBg)
-                        .clickable { items = emptyList() }
-                        .padding(horizontal = 12.dp, vertical = 4.dp)
-                )
+            item {
+                ListHeader {
+                    Text(
+                        text = "Alerts",
+                        color = TextPrimary,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
             }
-        }
-        Spacer(Modifier.height(12.dp))
-
-        if (items.isEmpty()) {
-            EmptyState()
-        } else {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-                contentPadding = PaddingValues(bottom = 30.dp)
-            ) {
+            if (items.isEmpty()) {
+                item { EmptyState() }
+            } else {
+                item {
+                    Chip(
+                        onClick = { items = emptyList() },
+                        colors = ChipDefaults.secondaryChipColors(),
+                        modifier = Modifier.padding(bottom = 6.dp)
+                    ) {
+                        Text(text = "Clear all", fontSize = 13.sp)
+                    }
+                }
                 items(items, key = { it.id }) { notification ->
                     val dismissState = rememberSwipeToDismissBoxState(
                         confirmValueChange = { value ->
@@ -146,7 +140,7 @@ fun NotificationsScreen(ambient: Boolean, modifier: Modifier = Modifier) {
 private fun NotificationCard(notification: WatchNotification, ambient: Boolean) {
     Row(
         modifier = Modifier
-            .fillMaxWidth()
+            .fillMaxWidth(0.92f)
             .clip(RoundedCornerShape(18.dp))
             .background(if (ambient) CardBg.copy(alpha = 0.6f) else CardBg)
             .padding(12.dp),
@@ -192,14 +186,12 @@ private fun NotificationCard(notification: WatchNotification, ambient: Boolean) 
 @Composable
 private fun EmptyState() {
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(bottom = 60.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+        modifier = Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(text = "🌙", fontSize = 28.sp)
         Spacer(Modifier.height(8.dp))
         Text(text = "All clear", color = TextSecondary, fontSize = 13.sp)
+        Spacer(Modifier.height(40.dp))
     }
 }

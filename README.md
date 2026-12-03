@@ -5,8 +5,10 @@ watch-sized viewport rendered on the device screen, complete with a bezel, crown
 notification stream, app launcher, and an ambient (always-on) mode — useful for previewing
 and demoing Wear OS UI patterns without a Wear device.
 
-Built with Kotlin and Jetpack Compose (Material 3). No Wear OS libraries or special
-permissions required — it is a plain phone app.
+Built with Kotlin and Jetpack Compose (Material 3) plus the official **Wear Compose**
+libraries — the round screens use real Wear OS components (`ScalingLazyColumn`,
+`ListHeader`, `Chip`, `TimeText`, `CircularProgressIndicator`) rendered inside the
+simulated circular viewport. No special permissions required — it is a plain phone app.
 
 ## Features
 
@@ -14,7 +16,8 @@ permissions required — it is a plain phone app.
   sized to fit any screen.
 - **Watch face** — live analog clock (60 ticks, hour/minute/second hands), date,
   heart-rate and battery complications. Tap the face to open the app launcher.
-- **Alerts** — Wear OS-style notification cards with swipe-to-dismiss and a "Clear" action.
+- **Alerts** — Wear OS-style notification stream in a `ScalingLazyColumn` (edge scaling
+  and centering tuned for round displays) with swipe-to-dismiss and a "Clear all" chip.
 - **App launcher** — 2-column grid of round app icons; the Fit app opens the sample screen.
 - **Sample app (Workout)** — animated progress ring, elapsed time, distance,
   pause/resume and stop controls.
