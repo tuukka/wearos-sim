@@ -107,7 +107,7 @@ fun NotificationsScreen(ambient: Boolean, modifier: Modifier = Modifier) {
                                     overflow = TextOverflow.Ellipsis
                                 )
                             },
-                            body = {
+                            content = {
                                 Text(
                                     text = notification.body,
                                     color = TextSecondary,
