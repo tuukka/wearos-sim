@@ -40,12 +40,12 @@ app/src/main/java/dev/vibe/watchsim/
 Requirements: JDK 17, Android SDK with platform 35.
 
 ```bash
-gradle wrapper --gradle-version 8.9
 ./gradlew :app:assembleDebug
 adb install app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Or open the project in Android Studio and press Run — the IDE handles the Gradle wrapper
-automatically. Configure the simulator from the chip row below the watch: switch screens
+Or open the project in Android Studio and press Run. Every push and pull request runs
+the same build in CI (`.github/workflows/build.yml`), which also publishes the debug APK
+as a workflow artifact. Configure the simulator from the chip row below the watch: switch screens
 (Watch face / Alerts / Apps / Workout) and flip **Ambient mode** to preview always-on
 rendering.
