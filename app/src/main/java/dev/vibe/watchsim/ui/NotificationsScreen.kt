@@ -1,24 +1,12 @@
 package dev.vibe.watchsim.ui
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.SwipeToDismissBox
-import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,21 +14,27 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.wear.compose.foundation.SwipeToDismissValue
 import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
 import androidx.wear.compose.foundation.lazy.items
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
+import androidx.wear.compose.foundation.rememberSwipeToDismissBoxState
+import androidx.wear.compose.material.AppCard
 import androidx.wear.compose.material.Chip
 import androidx.wear.compose.material.ChipDefaults
 import androidx.wear.compose.material.ListHeader
+import androidx.wear.compose.material.PositionIndicator
+import androidx.wear.compose.material.Scaffold
+import androidx.wear.compose.material.SwipeToDismissBox
 import androidx.wear.compose.material.TimeText
-import dev.vibe.watchsim.ui.theme.Accent
-import dev.vibe.watchsim.ui.theme.CardBg
+import androidx.wear.compose.material.Vignette
+import androidx.wear.compose.material.VignettePosition
 import dev.vibe.watchsim.ui.theme.TextPrimary
 import dev.vibe.watchsim.ui.theme.TextSecondary
 
@@ -65,14 +59,15 @@ private val sampleNotifications = listOf(
 fun NotificationsScreen(ambient: Boolean, modifier: Modifier = Modifier) {
     var items by remember { mutableStateOf(sampleNotifications) }
     val listState = rememberScalingLazyListState()
+    val ambientModifier = if (ambient) Modifier.graphicsLayer(alpha = 0.55f) else Modifier
 
-    Box(modifier = modifier.fillMaxSize()) {
-        TimeText(modifier = Modifier.align(Alignment.TopCenter).padding(top = 4.dp))
-
-        ScalingLazyColumn(
-            state = listState,
-            modifier = Modifier.fillMaxSize(),
-        ) {
+    Scaffold(
+        modifier = modifier.then(ambientModifier),
+        timeText = { TimeText() },
+        vignette = { Vignette(vignettePosition = VignettePosition.TopAndBottom) },
+        positionIndicator = { PositionIndicator(scalingLazyListState = listState) }
+    ) {
+        ScalingLazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
             item {
                 ListHeader {
                     Text(
@@ -96,87 +91,38 @@ fun NotificationsScreen(ambient: Boolean, modifier: Modifier = Modifier) {
                 }
                 items(items, key = { it.id }) { notification ->
                     val dismissState = rememberSwipeToDismissBoxState(
-                        confirmValueChange = { value ->
-                            if (value != SwipeToDismissBoxValue.Settled) {
+                        confirmStateChange = { value ->
+                            if (value == SwipeToDismissValue.Dismissed) {
                                 items = items.filterNot { it.id == notification.id }
-                                true
-                            } else {
-                                false
                             }
+                            true
                         }
                     )
-                    SwipeToDismissBox(
-                        state = dismissState,
-                        enableDismissFromStartToEnd = false,
-                        backgroundContent = {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .clip(RoundedCornerShape(18.dp))
-                                    .background(Color(0xFFEF5350)),
-                                contentAlignment = Alignment.CenterEnd
-                            ) {
+                    SwipeToDismissBox(state = dismissState) {
+                        AppCard(
+                            onClick = { },
+                            appName = { Text(text = notification.app, maxLines = 1) },
+                            time = { Text(text = notification.time) },
+                            title = {
                                 Text(
-                                    text = "✕",
-                                    color = Color.White,
-                                    fontSize = 16.sp,
-                                    modifier = Modifier.padding(end = 20.dp)
+                                    text = notification.title,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
-                            }
+                            },
+                            appImage = { Text(text = notification.icon, fontSize = 16.sp) }
+                        ) {
+                            Text(
+                                text = notification.body,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
                         }
-                    ) {
-                        NotificationCard(notification, ambient)
                     }
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun NotificationCard(notification: WatchNotification, ambient: Boolean) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth(0.92f)
-            .clip(RoundedCornerShape(18.dp))
-            .background(if (ambient) CardBg.copy(alpha = 0.6f) else CardBg)
-            .padding(12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box(
-            modifier = Modifier
-                .size(38.dp)
-                .clip(CircleShape)
-                .background(notification.tint.copy(alpha = 0.25f)),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(text = notification.icon, fontSize = 17.sp)
-        }
-        Spacer(Modifier.width(10.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = notification.title,
-                color = TextPrimary,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            Spacer(Modifier.height(2.dp))
-            Text(
-                text = notification.body,
-                color = TextSecondary,
-                fontSize = 11.sp,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-        Spacer(Modifier.width(8.dp))
-        Text(
-            text = notification.time,
-            color = TextSecondary,
-            fontSize = 10.sp
-        )
     }
 }
 
