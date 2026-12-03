@@ -21,7 +21,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.wear.compose.foundation.lazy.AutoCenteringParam
 import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
 import androidx.wear.compose.foundation.lazy.items
 import androidx.wear.compose.material.ListHeader
@@ -50,7 +49,6 @@ fun AppLauncherScreen(ambient: Boolean, onAppClick: (String) -> Unit, modifier: 
 
         ScalingLazyColumn(
             modifier = Modifier.fillMaxSize(),
-            autoCentering = AutoCenteringParam(itemIndex = 0)
         ) {
             item {
                 ListHeader {

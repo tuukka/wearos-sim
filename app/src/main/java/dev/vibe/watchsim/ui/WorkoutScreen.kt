@@ -23,7 +23,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -73,8 +72,7 @@ fun WorkoutScreen(ambient: Boolean, onFinish: () -> Unit, modifier: Modifier = M
                 CircularProgressIndicator(
                     progress = progress,
                     modifier = Modifier.size(130.dp),
-                    strokeWidth = 8.dp,
-                    strokeCap = StrokeCap.Round
+                    strokeWidth = 8.dp
                 )
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     val minutes = seconds / 60

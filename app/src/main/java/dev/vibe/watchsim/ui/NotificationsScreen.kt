@@ -32,7 +32,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.wear.compose.foundation.lazy.AutoCenteringParam
 import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
 import androidx.wear.compose.foundation.lazy.items
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
@@ -73,7 +72,6 @@ fun NotificationsScreen(ambient: Boolean, modifier: Modifier = Modifier) {
         ScalingLazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),
-            autoCentering = AutoCenteringParam(itemIndex = 0)
         ) {
             item {
                 ListHeader {
@@ -90,12 +88,11 @@ fun NotificationsScreen(ambient: Boolean, modifier: Modifier = Modifier) {
             } else {
                 item {
                     Chip(
+                        label = { Text(text = "Clear all", fontSize = 13.sp) },
                         onClick = { items = emptyList() },
                         colors = ChipDefaults.secondaryChipColors(),
                         modifier = Modifier.padding(bottom = 6.dp)
-                    ) {
-                        Text(text = "Clear all", fontSize = 13.sp)
-                    }
+                    )
                 }
                 items(items, key = { it.id }) { notification ->
                     val dismissState = rememberSwipeToDismissBoxState(
