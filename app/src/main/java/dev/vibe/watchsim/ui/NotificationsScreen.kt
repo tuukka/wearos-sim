@@ -20,16 +20,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.wear.compose.foundation.SwipeToDismissBox
+import androidx.wear.compose.foundation.SwipeToDismissValue
 import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
 import androidx.wear.compose.foundation.lazy.items
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
+import androidx.wear.compose.foundation.rememberSwipeToDismissBoxState
 import androidx.wear.compose.material.AppCard
 import androidx.wear.compose.material.Chip
 import androidx.wear.compose.material.ChipDefaults
 import androidx.wear.compose.material.ListHeader
 import androidx.wear.compose.material.PositionIndicator
 import androidx.wear.compose.material.Scaffold
+import androidx.wear.compose.material.SwipeToDismissBox
 import androidx.wear.compose.material.TimeText
 import androidx.wear.compose.material.Vignette
 import androidx.wear.compose.material.VignettePosition
@@ -88,35 +90,35 @@ fun NotificationsScreen(ambient: Boolean, modifier: Modifier = Modifier) {
                     )
                 }
                 items(items, key = { it.id }) { notification ->
-                    SwipeToDismissBox(
-                        onDismissed = { items = items.filterNot { it.id == notification.id } },
-                        contentKey = notification.id
-                    ) {
+                    val dismissState = rememberSwipeToDismissBoxState(
+                        confirmStateChange = { value ->
+                            if (value == SwipeToDismissValue.Dismissed) {
+                                items = items.filterNot { it.id == notification.id }
+                            }
+                            true
+                        }
+                    )
+                    SwipeToDismissBox(state = dismissState) {
                         AppCard(
                             onClick = { },
-                            appName = notification.app,
-                            appIcon = { Text(text = notification.icon, fontSize = 16.sp) },
-                            time = notification.time,
+                            appName = { Text(text = notification.app, maxLines = 1) },
+                            time = { Text(text = notification.time) },
                             title = {
                                 Text(
                                     text = notification.title,
-                                    color = TextPrimary,
-                                    fontSize = 13.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
                             },
-                            content = {
-                                Text(
-                                    text = notification.body,
-                                    color = TextSecondary,
-                                    fontSize = 11.sp,
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                        )
+                            appImage = { Text(text = notification.icon, fontSize = 16.sp) }
+                        ) {
+                            Text(
+                                text = notification.body,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
                     }
                 }
             }
